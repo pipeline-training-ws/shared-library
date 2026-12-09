@@ -11,12 +11,28 @@ def call(String configFile) {
             timeout(time: 1, unit: 'HOURS')
         }
         stages {
+            stage ("init"){
+                agent {
+                    kubernetes {
+                        // static pod template from the library resources (no image rendering)
+                        yaml libraryResource("podtemplates/curl.yaml")
+                        defaultContainer "curl"
+                    }
+                }
+                steps {
+                    script {
+                        // readYaml needs a workspace (hudson.FilePath), so it must run
+                        // inside a stage with an agent, not at the top of the Jenkinsfile
+                        config = initConfig
+                    }                 
+                }            
+            }
             stage('CI') {
                 agent {
                     kubernetes {
                         // static pod template from the library resources (no image rendering)
                         yaml libraryResource("podtemplates/agent.yaml")
-                        //TODO: RENAME DEFAULT CONTAONER
+                        //TODO: RENAME DEFAULT CONTAINER
                         defaultContainer "maven"
                     }
                 }
@@ -26,8 +42,8 @@ def call(String configFile) {
                             script {
                                 // readYaml needs a workspace (hudson.FilePath), so it must run
                                 // inside a stage with an agent, not at the top of the Jenkinsfile
-                                config = readYaml(file: configFile).ci
-                            }
+                                config = initConfig
+                            }                  
                         }
                     }
                     stage("Hello World") {
