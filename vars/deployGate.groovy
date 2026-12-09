@@ -7,13 +7,13 @@
 // Requires: Pipeline Utility Steps (readJSON); bash + jq on the agent.
 def call(Map cfg) {
     if (cfg.config != null && !(cfg.config instanceof Map)) { error 'deployGate: config must be a Map' }
-    if (!cfg.appName) { error 'deployGate: appName is required' }
+    if (!cfg.config.appName) { error 'deployGate: appName is required' }
     String branch = cfg.branch ?: env.BRANCH_NAME ?: env.GIT_BRANCH ?: ''
     String sha    = cfg.sha ?: env.GIT_COMMIT
     if (!sha) { error 'deployGate: no commit SHA (run checkout first or pass sha)' }
 
     String out = runScript('deploy_gate.sh', returnStdout: true,
-        env: [APP_NAME: cfg.appName,
+        env: [APP_NAME: cfg.config.appName,
               TARGET_ENV: cfg.targetEnv ?: 'dev',
               GIT_SHA: sha,
               GIT_BRANCH: branch])

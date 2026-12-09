@@ -6,11 +6,11 @@
 // config.deploy after the deploy step completes. No secrets are stored.
 def call(Map cfg) {
     if (cfg.config != null && !(cfg.config instanceof Map)) { error 'deployApp: config must be a Map' }
-    if (!cfg.appName) { error 'deployApp: appName is required' }
+    if (!cfg.config.appName) { error 'deployApp: appName is required' }
     boolean dryRun = cfg.dryRun == null ? true : cfg.dryRun.toString().toBoolean()   // safe default
-    withCredentials([string(credentialsId: cfg.credentialsId ?: 'my-deploy-token', variable: 'DEPLOY_TOKEN')]) {
-        withEnv(["APP=${cfg.appName}", "DRY_RUN=${dryRun}"]) {
-            sh label: "deploy ${cfg.appName}${dryRun ? ' (dry-run)' : ''}", script: '''
+    withCredentials([string(credentialsId: cfg.config.deployCredentialsId ?: 'my-deploy-token', variable: 'DEPLOY_TOKEN')]) {
+        withEnv(["APP=${cfg.config.appName}", "DRY_RUN=${dryRun}"]) {
+            sh label: "deploy ${cfg.config.appName}${dryRun ? ' (dry-run)' : ''}", script: '''
                 if [ "$DRY_RUN" = "true" ]; then
                   echo "DRY RUN: my-deploy-cli --token <redacted> --app $APP"
                 else
