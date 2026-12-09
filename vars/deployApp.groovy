@@ -2,7 +2,10 @@
 // Deploys an app with my-deploy-cli. Dry-run (default) only echoes the command.
 // Usage: deployApp(appName: 'my-app', dryRun: params.DEPLOY_DRY_RUN, credentialsId: 'my-deploy-token')
 // Secrets are expanded by the shell only; Groovy never interpolates them.
+// cfg.config (optional Map): pipeline config; the result {app, dryRun, status} is written to
+// config.deploy after the deploy step completes. No secrets are stored.
 def call(Map cfg) {
+    if (cfg.config != null && !(cfg.config instanceof Map)) { error 'deployApp: config must be a Map' }
     if (!cfg.appName) { error 'deployApp: appName is required' }
     boolean dryRun = cfg.dryRun == null ? true : cfg.dryRun.toString().toBoolean()   // safe default
     withCredentials([string(credentialsId: cfg.credentialsId ?: 'my-deploy-token', variable: 'DEPLOY_TOKEN')]) {
@@ -15,5 +18,8 @@ def call(Map cfg) {
                 fi
             '''
         }
+    }
+    if (cfg.config != null) {
+        cfg.config.deploy = [app: cfg.appName, dryRun: dryRun, status: dryRun ? 'dry-run' : 'deployed']
     }
 }

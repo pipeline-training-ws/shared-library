@@ -1,5 +1,9 @@
 // cfg.arg: one of -M (major), -m (minor), -p (patch); cfg.version: MAJOR.MINOR.PATCH
+// cfg.config (optional Map): pipeline config; the new version is written to config.version.
 def call(Map cfg) {
+    if (cfg.config != null && !(cfg.config instanceof Map)) {
+        error "newSemanticVersion: config must be a Map"
+    }
     if (!(cfg.arg in ['-M', '-m', '-p'])) {
         error "newSemanticVersion: arg must be one of -M, -m, -p"
     }
@@ -14,5 +18,6 @@ def call(Map cfg) {
     }
     echo "New Version: ${newSemanticVersion}"
     env.NEW_SEMANTIC_VERSION = newSemanticVersion
+    if (cfg.config != null) { cfg.config.version = newSemanticVersion }
     return newSemanticVersion
 }

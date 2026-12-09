@@ -41,7 +41,7 @@ def call(String configFile) {
                     stage('Version') {
                         steps {
                             script {
-                                def next = newSemanticVersion(arg: '-p', version: '2.0.1')
+                                def next = newSemanticVersion(arg: '-p', version: '2.0.1', config: config)
                                 echo "next=${next}"                       // 2.0.2
                             }
                             echo "env=${env.NEW_SEMANTIC_VERSION}"    // same value, set by the step
@@ -50,14 +50,12 @@ def call(String configFile) {
                     }
                     stage('Gate') {
                         steps {
-                            deployGate(appName: config.appName, targetEnv: params.TARGET_ENV ?: 'dev')
+                            deployGate(targetEnv: params.TARGET_ENV ?: 'dev', config: config)
                         }
                     }
                     stage('Deploy') {
                         steps {
-                            deployApp(appName: config.appName,
-                                      dryRun: params.DEPLOY_DRY_RUN,
-                                      credentialsId: config.deployCredentialsId)
+                            deployApp(dryRun: params.DEPLOY_DRY_RUN,config: config)
                         }
                     }
                 }
