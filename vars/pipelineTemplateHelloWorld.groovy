@@ -37,13 +37,10 @@ def call(String configFile) {
                     }
                 }
                 stages {
-                    stage("Hello World") {
-                        steps {
-                            // echo step, not sh: config values come from the app repo and must not reach a shell
-                            echo "Hello ${config.hello}"
-                        }
+                    stage("Hello") {
+                        hello "${config.ci.hello}"     
                     }
-                    stage("Hi") {
+                    stage("Hi there") {
                         when {
                             // env.BRANCH_NAME is only populated by Multibranch/Org-scan jobs.
                             // Standalone Pipeline jobs (like this one) never set it, so fall back
@@ -53,7 +50,7 @@ def call(String configFile) {
                             }
                         }
                         steps {
-                            echo "Hi ${config.firstName}  ${config.lastName}"
+                            echo "Hi ${config.ci.firstName}  ${config.ci.lastName}"
                         }
                     }
                 }
