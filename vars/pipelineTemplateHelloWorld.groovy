@@ -15,8 +15,8 @@ def call(String configFile) {
                 agent {
                     kubernetes {
                         // static pod template from the library resources (no image rendering)
-                        yaml libraryResource("podtemplates/curl.yaml")
-                        defaultContainer "curl"
+                        yaml libraryResource("podtemplates/tools.yaml")
+                        defaultContainer "tools"
                     }
                 }
                 steps {

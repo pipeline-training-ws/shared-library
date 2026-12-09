@@ -1,9 +1,9 @@
 def call(String configFile) {
     def result = null
-    container("yq") {    
+    container("tools") {    
         result = readYaml(file: configFile)
-        archiveArtifacts artifacts: '*.yaml', followSymlinks: false
-        return result
+        archiveArtifacts artifacts: configFile, followSymlinks: false   
     }
+    return result
 }
 
