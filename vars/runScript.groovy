@@ -2,6 +2,12 @@
 // Usage: runScript('deploy_gate.sh', env: [APP_NAME: 'my-app'], returnStdout: true)
 // Materialises resources/scripts/<script> on the agent and runs it via sh.
 // Inputs go in as environment variables, never as interpolated command text.
+// Groovy moves named arguments to the FRONT: runScript('x.sh', env: [...]) dispatches to
+// call(Map, String). This overload makes both call styles work.
+def call(Map opts, String script) {
+    return call(script, opts)
+}
+
 def call(String script, Map opts = [:]) {
     if (!(script ==~ /^[A-Za-z0-9_.-]+$/)) {
         error "runScript: invalid script name '${script}'"
