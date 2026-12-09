@@ -37,15 +37,6 @@ def call(String configFile) {
                     }
                 }
                 stages {
-                    stage('Load Config') {
-                        steps {
-                            script {
-                                // readYaml needs a workspace (hudson.FilePath), so it must run
-                                // inside a stage with an agent, not at the top of the Jenkinsfile
-                                config = initConfig
-                            }                  
-                        }
-                    }
                     stage("Hello World") {
                         steps {
                             // echo step, not sh: config values come from the app repo and must not reach a shell
