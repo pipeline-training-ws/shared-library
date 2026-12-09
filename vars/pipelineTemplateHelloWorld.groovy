@@ -39,7 +39,7 @@ def call(String configFile) {
                 stages {
                     stage("Hello") {
                         steps {
-                            hello "${config.ci.hello}" 
+                            helloWorld "${config.ci.hello}" 
                         }
                     }
                     stage("Hi there") {
@@ -52,7 +52,7 @@ def call(String configFile) {
                             }
                         }
                         steps {
-                            echo "${config.ci.firstName}  ${config.ci.lastName}"
+                            helloWorld "${config.ci.firstName}  ${config.ci.lastName}"
                         }
                     }
                 }
