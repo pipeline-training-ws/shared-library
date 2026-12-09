@@ -6,7 +6,7 @@ def call(Map cfg) {
     if (!(cfg.version ==~ /^\d+\.\d+\.\d+$/)) {
         error "newSemanticVersion: version must be MAJOR.MINOR.PATCH"
     }
-    writeFile encoding: 'utf-8', file: 'nsv.sh', text: libraryResource('newSemanticVersion/newSemanticVersion.sh')
+    writeFile encoding: 'utf-8', file: 'nsv.sh', text: libraryResource('scripts/newSemanticVersion.sh')
     def newSemanticVersion = ''
     withEnv(["NSV_ARG=${cfg.arg}", "NSV_VERSION=${cfg.version}"]) {
         // values are resolved by the shell from env, never interpolated into the script text
