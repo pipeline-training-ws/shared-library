@@ -23,7 +23,7 @@ def call(String configFile) {
                     script {
                         // readYaml needs a workspace (hudson.FilePath), so it must run
                         // inside a stage with an agent, not at the top of the Jenkinsfile
-                        config = initConfig
+                        config = initConfig configFile
                     }                 
                 }            
             }
