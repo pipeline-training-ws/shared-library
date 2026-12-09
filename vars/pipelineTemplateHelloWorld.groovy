@@ -38,7 +38,9 @@ def call(String configFile) {
                 }
                 stages {
                     stage("Hello") {
-                        hello "${config.ci.hello}"     
+                        steps {
+                            hello "${config.ci.hello}" 
+                        }
                     }
                     stage("Hi there") {
                         when {
@@ -50,7 +52,7 @@ def call(String configFile) {
                             }
                         }
                         steps {
-                            echo "Hi ${config.ci.firstName}  ${config.ci.lastName}"
+                            echo "${config.ci.firstName}  ${config.ci.lastName}"
                         }
                     }
                 }
