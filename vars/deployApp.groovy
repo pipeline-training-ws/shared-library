@@ -6,6 +6,7 @@
 // Secrets are expanded by the shell only; Groovy never interpolates them, and none are stored.
 def call(Map cfg) {
     if (!(cfg.config instanceof Map)) { error 'deployApp: config (Map) is required' }
+    ensureConfig(cfg.config)
     if (!cfg.config.appName) { error 'deployApp: config.appName is not set (check ci-config.yaml)' }
     boolean dryRun = cfg.dryRun == null ? true : cfg.dryRun.toString().toBoolean()   // safe default
     withCredentials([string(credentialsId: cfg.config.deployCredentialsId ?: 'my-deploy-token', variable: 'DEPLOY_TOKEN')]) {

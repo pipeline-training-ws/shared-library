@@ -7,6 +7,7 @@
 // Requires: Pipeline Utility Steps (readJSON); bash + jq on the agent.
 def call(Map cfg) {
     if (!(cfg.config instanceof Map)) { error 'deployGate: config (Map) is required' }
+    ensureConfig(cfg.config)
     if (!cfg.config.appName) { error 'deployGate: config.appName is not set (check ci-config.yaml)' }
     String branch = cfg.branch ?: env.BRANCH_NAME ?: env.GIT_BRANCH ?: ''
     String sha    = cfg.sha ?: env.GIT_COMMIT
