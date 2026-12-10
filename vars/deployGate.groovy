@@ -17,7 +17,7 @@ def call(Map cfg) {
               TARGET_ENV: cfg.targetEnv ?: 'dev',
               GIT_SHA: sha,
               GIT_BRANCH: branch])
-    def gate = readJSON text: out.trim()
+    def gate = readJSON text: out.trim(), returnPojo: true
     // plain Map copy: readJSON returns a JSON object type, keep config serializable and simple
     cfg.config.gate = [app: gate.app, env: gate.env, sha: gate.sha, allowed: gate.allowed, reason: gate.reason]
     if (!gate.allowed) { error "Gate failed: ${gate.reason}" }
