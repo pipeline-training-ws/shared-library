@@ -22,12 +22,10 @@ def call(String configFile) {
         stages {
             stage('init') {
                 steps {
-                    script {
                         // readYaml needs a workspace (hudson.FilePath), so it must run
                         // inside a stage (the pipeline-level agent provides it)
                         ensureConfig(configFileMap)
                         persistState(config: configFileMap)
-                    }
                 }
             }
             stage('Version') {
