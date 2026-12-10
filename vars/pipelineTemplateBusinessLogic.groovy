@@ -43,14 +43,14 @@ def call(String configFile) {
             }
             stage('Gate') {
                 // never trust a restored gate result for prod
-                when { expression { params.TARGET_ENV == 'prod' || config.gate?.allowed != true } }
+                when { expression { params.TARGET_ENV == 'prod' || configFileMap.gate?.allowed != true } }
                 steps {
                     deployGate(targetEnv: params.TARGET_ENV ?: 'dev', config: configFileMap)
                 }
                 post { always { persistState(config: configFileMap) } }
             }
             stage('Deploy') {
-                when { expression { config.deploy?.status != 'deployed' } }
+                when { expression { configFileMap.deploy?.status != 'deployed' } }
                 steps {
                     deployApp(dryRun: params.DEPLOY_DRY_RUN, config: configFileMap)
                 }
