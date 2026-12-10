@@ -34,6 +34,8 @@ def call(String configFile) {
                 //when { expression { !config.version } }
                 steps {
                     script {
+                        // after "Restart from Stage" init is skipped and config is empty: reload it
+                        if (!config) { config = initConfig configFile }
                         def next = newSemanticVersion(arg: '-p', version: '2.0.1', config: config)
                         echo "next=${next}"                       // 2.0.2
                     }
@@ -45,14 +47,22 @@ def call(String configFile) {
                 // never trust a restored gate result for prod
                 when { expression { params.TARGET_ENV == 'prod' || config.gate?.allowed != true } }
                 steps {
-                    deployGate(targetEnv: params.TARGET_ENV ?: 'dev', config: config)
+                    script {
+                        // after "Restart from Stage" init is skipped and config is empty: reload it
+                        if (!config) { config = initConfig configFile }
+                        deployGate(targetEnv: params.TARGET_ENV ?: 'dev', config: config)
+                    }
                 }
                 post { always { persistState(config: config) } }
             }
             stage('Deploy') {
                 when { expression { config.deploy?.status != 'deployed' } }
                 steps {
-                    deployApp(dryRun: params.DEPLOY_DRY_RUN, config: config)
+                    script {
+                        // after "Restart from Stage" init is skipped and config is empty: reload it
+                        if (!config) { config = initConfig configFile }
+                        deployApp(dryRun: params.DEPLOY_DRY_RUN, config: config)
+                    }
                 }
                 post { always { persistState(config: config) } }
             }
