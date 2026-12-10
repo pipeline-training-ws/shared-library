@@ -36,42 +36,33 @@ def call(String configFile) {
                     }
                 }
             }
-            stage('CI') {
-                agent {
-                    kubernetes {
-                        yaml libraryResource("podtemplates/tools.yaml")
-                        defaultContainer "tools"
+            stage('Version') {
+                when { expression { !config.version } }
+                steps {
+                    script {
+                        def next = newSemanticVersion(arg: '-p', version: '2.0.1', config: config)
+                        echo "next=${next}"                       // 2.0.2
                     }
+                    echo "env=${env.NEW_SEMANTIC_VERSION}"    // same value, set by the step
                 }
-                stages {
-                    stage('Version') {
-                        when { expression { !config.version } }
-                        steps {
-                            script {
-                                def next = newSemanticVersion(arg: '-p', version: '2.0.1', config: config)
-                                echo "next=${next}"                       // 2.0.2
-                            }
-                            echo "env=${env.NEW_SEMANTIC_VERSION}"    // same value, set by the step
-                        }
-                        post { always { persistState(config: config) } }
-                    }
-                    stage('Gate') {
-                        // never trust a restored gate result for prod
-                        when { expression { params.TARGET_ENV == 'prod' || config.gate?.allowed != true } }
-                        steps {
-                            deployGate(targetEnv: params.TARGET_ENV ?: 'dev', config: config)
-                        }
-                        post { always { persistState(config: config) } }
-                    }
-                    stage('Deploy') {
-                        when { expression { config.deploy?.status != 'deployed' } }
-                        steps {
-                            deployApp(dryRun: params.DEPLOY_DRY_RUN, config: config)
-                        }
-                        post { always { persistState(config: config) } }
-                    }
+                post { always { persistState(config: config) } }
+            }
+            stage('Gate') {
+                // never trust a restored gate result for prod
+                when { expression { params.TARGET_ENV == 'prod' || config.gate?.allowed != true } }
+                steps {
+                    deployGate(targetEnv: params.TARGET_ENV ?: 'dev', config: config)
                 }
+                post { always { persistState(config: config) } }
+            }
+            stage('Deploy') {
+                when { expression { config.deploy?.status != 'deployed' } }
+                steps {
+                    deployApp(dryRun: params.DEPLOY_DRY_RUN, config: config)
+                }
+                post { always { persistState(config: config) } }
             }
         }
     }
+}
 }
